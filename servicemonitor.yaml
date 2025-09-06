@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cinnamon-load-shedder
+  namespace: default
+  labels:
+    app: cinnamon-load-shedder
+    prometheus: kube-prometheus
+spec:
+  selector:
+    matchLabels:
+      app: cinnamon-load-shedder
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 15s
+    scrapeTimeout: 10s
+    honorLabels: true
+    relabelings:
+    - sourceLabels: [__meta_kubernetes_service_name]
+      targetLabel: service
+    - sourceLabels: [__meta_kubernetes_pod_name]
+      targetLabel: pod
+    - sourceLabels: [__meta_kubernetes_namespace]
+      targetLabel: kubernetes_namespace
+    metricRelabelings:
+    - sourceLabels: [__name__]
+      regex: 'cinnamon_.*'
+      action: keep
+  namespaceSelector:
+    matchNames:
+    - default

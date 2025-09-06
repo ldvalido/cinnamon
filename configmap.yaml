@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cinnamon-config
+  namespace: default
+  labels:
+    app: cinnamon-load-shedder
+data:
+  config.yaml: |
+    # Cinnamon Load Shedder Configuration
+    server:
+      http_port: 8080
+      grpc_port: 9090
+      metrics_port: 8081
+      shutdown_timeout: 30s
+      
+    load_shedding:
+      # Priority tiers (0=highest, 5=lowest)
+      priority_tiers: 6
+      # Cohort buckets for user segmentation
+      cohort_buckets: 128
+      
+      # TCP Vegas algorithm parameters
+      tcp_vegas:
+        alpha: 2
+        beta: 4
+        gamma: 1
+        
+      # PID Controller parameters for load adjustment
+      pid_controller:
+        proportional_gain: 0.1
+        integral_gain: 0.01
+        derivative_gain: 0.001
+        setpoint: 0.8  # Target utilization
+        
+      # Rejection thresholds per priority tier
+      rejection_thresholds:
+        tier_0: 0.99  # VIP users - almost never shed
+        tier_1: 0.95  # Premium users
+        tier_2: 0.90  # Regular users
+        tier_3: 0.80  # Basic users
+        tier_4: 0.60  # Limited users
+        tier_5: 0.30  # Background/batch requests
+        
+      # Rate limiting configuration
+      rate_limits:
+        max_requests_per_second: 10000
+        burst_size: 1000
+        
+    metrics:
+      enabled: true
+      path: /metrics
+      port: 8081
+      
+    tracing:
+      jaeger:
+        enabled: true
+        service_name: "cinnamon-load-shedder"
+        agent_host: "jaeger-agent"
+        agent_port: 6831
+        
+    logging:
+      level: info
+      format: json
+      
+    health_check:
+      enabled: true
+      path: /health
+      ready_path: /ready

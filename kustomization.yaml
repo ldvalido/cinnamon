@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- serviceaccount.yaml
+- configmap.yaml
+- deployment.yaml
+- service.yaml
+- servicemonitor.yaml
+- hpa.yaml
+- networkpolicy.yaml
+
+namespace: default
+
+commonLabels:
+  app: cinnamon-load-shedder
+  component: load-shedder
+  
+images:
+- name: uber/cinnamon-load-shedder
+  newTag: v1.0.0
+
+configMapGenerator:
+- name: cinnamon-config
+  files:
+  - config.yaml
+
+replicas:
+- name: cinnamon-load-shedder
+  count: 3
